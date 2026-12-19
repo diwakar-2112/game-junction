@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balloon Squeeze · UI concepts</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f3ef;
+      --surface: #fffdfa;
+      --ink: #211d2a;
+      --muted: #655e70;
+      --line: #e7e0e8;
+      --focus: #6841c7;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--page); }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .wrap { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+
+    .site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .site-header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 65px;
+      padding-block: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: .92rem; font-weight: 750; }
+    .mark { position: relative; width: 32px; height: 32px; background: #261d36; border-radius: 9px; }
+    .mark::before {
+      content: "";
+      position: absolute;
+      inset: 6px 9px 10px;
+      border-radius: 50% 50% 46% 46%;
+      background: radial-gradient(circle at 33% 28%, #ffe7ed 0 10%, #ef9ac0 15% 47%, #ce629d 80%);
+      transform: rotate(-12deg);
+    }
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 15px;
+      bottom: 5px;
+      width: 4px;
+      height: 7px;
+      border-right: 1px solid #f4b1d0;
+      border-radius: 50%;
+      transform: rotate(18deg);
+    }
+    .selection-status { color: var(--muted); font-size: .81rem; text-align: right; }
+    .selection-status[data-selected="true"] { color: #4e307f; font-weight: 700; }
+
+    .intro { margin: 36px 0 24px; }
+    .intro h1 {
+      margin: 0 0 9px;
+      max-width: 720px;
+      font-size: clamp(2.05rem, 5.2vw, 3.55rem);
+      line-height: 1.02;
+      letter-spacing: -.063em;
+      font-weight: 790;
+    }
+    .intro p { margin: 0; color: var(--muted); max-width: 600px; line-height: 1.6; }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 13px;
+      margin: -7px 0 10px;
+      padding-block: 7px;
+      background: var(--page);
+    }
+    .states { display: flex; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 11px; background: #ebe7ee; }
+    .states button, .motion-button {
+      border: 0;
+      padding: 8px 13px;
+      background: transparent;
+      font-size: .83rem;
+      font-weight: 690;
+      white-space: nowrap;
+    }
+    .states button { border-radius: 7px; color: #5b5369; }
+    .states button:hover { background: #f2eff4; }
+    .states button[aria-pressed="true"] { background: white; color: #2f2144; box-shadow: 0 1px 3px #261b3c17; }
+    .motion-button { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .motion-button[aria-pressed="true"] { background: #e7ddf9; border-color: #d2bff1; }
+
+    .concepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; padding-bottom: 36px; }
+    .concept { min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 17px; }
+    .concept[data-selected="true"] { border-color: #8053cf; box-shadow: 0 0 0 1px #8053cf; }
+    .concept-header { padding: 15px 16px 13px; }
+    .concept-header h2 { margin: 0 0 4px; font-size: 1.17rem; letter-spacing: -.035em; }
+    .concept-header p { min-height: 2.7em; margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.35; }
+    .artboard {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 18px 12px;
+      margin-inline: 8px;
+      border-radius: 11px;
+      background: var(--artboard);
+    }
+    .concept-footer { padding: 11px 15px 13px; }
+    .select-theme {
+      min-height: 36px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #3d334a;
+      font-size: .86rem;
+      font-weight: 730;
+    }
+    .select-theme:hover { border-color: #ad91d6; background: #f7f2ff; }
+    .select-theme[aria-pressed="true"] { color: #4e307f; background: #ece3fc; border-color: #d4c1f2; }
+
+    .soft {
+      --artboard: radial-gradient(ellipse at 28% 15%, #fbdce9, #e9dff5 76%);
+      --shell: #fdf3fa;
+      --field: #efe3f6;
+      --field-bg: radial-gradient(ellipse at 49% 42%, #f8e7f1, transparent 69%), linear-gradient(#ebddf5, #e1ddf8);
+      --text: #39234a;
+      --sub: #664a74;
+      --panel: #fff3faee;
+      --edge: #e0c4e6;
+      --accent: #b74789;
+      --action: #ac4283;
+      --action-text: #fff;
+      --gate: linear-gradient(#f9dcf3, #d7adeb);
+      --gate-edge: #aa70bd;
+      --ring: #8c4eaa;
+      --balloon-light: #ffdceb;
+      --balloon-main: #f58dbb;
+      --balloon-dark: #c34088;
+      --balloon-glow: #b95ba34d;
+      --track: #f9ecfa62;
+      --coin-bg: #ffe698;
+      --coin-ink: #a7672c;
+      --display-font: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    .neon {
+      --artboard: radial-gradient(ellipse at 72% 12%, #362751, #191930 72%);
+      --shell: #0c101e;
+      --field: #12152b;
+      --field-bg: radial-gradient(ellipse at 54% 57%, #4a247755, transparent 59%), linear-gradient(#13162d, #0a1024);
+      --text: #f7eaff;
+      --sub: #c4b6e8;
+      --panel: #181831ee;
+      --edge: #7553ab;
+      --accent: #82ffe4;
+      --action: #82ffe4;
+      --action-text: #102434;
+      --gate: linear-gradient(#473378, #2d2357);
+      --gate-edge: #ae7dff;
+      --ring: #82ffe4;
+      --balloon-light: #f9c7ff;
+      --balloon-main: #ab61f4;
+      --balloon-dark: #562cbe;
+      --balloon-glow: #a354ff83;
+      --track: #9d8cf70d;
+      --coin-bg: #ffe98e;
+      --coin-ink: #99592c;
+      --display-font: Impact, "Arial Black", "Segoe UI", sans-serif;
+    }
+    .sticker {
+      --artboard: radial-gradient(ellipse at 33% 25%, #ecf4bd, #b5cf85 92%);
+      --shell: #273221;
+      --field: #dfefa9;
+      --field-bg: radial-gradient(circle, #3b5c2038 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(155deg, #eff6bb 0 39%, #d7eb9e 39% 70%, #c0dc85 70%);
+      --text: #27331c;
+      --sub: #48583a;
+      --panel: #fffbdf;
+      --edge: #364b27;
+      --accent: #a73621;
+      --action: #ffc84e;
+      --action-text: #2c2e17;
+      --gate: repeating-linear-gradient(120deg, #3b5831 0 5px, #50703d 5px 9px);
+      --gate-edge: #27351e;
+      --ring: #395c28;
+      --balloon-light: #ffd1a5;
+      --balloon-main: #f57752;
+      --balloon-dark: #b83f28;
+      --balloon-glow: #2947234d;
+      --track: #fcffd232;
+      --coin-bg: #ffd75e;
+      --coin-ink: #724d21;
+      --display-font: "Arial Black", "Trebuchet MS", sans-serif;
+    }
+
+    .deep {
+      --artboard: radial-gradient(ellipse at 38% 10%, #4da8b2, #103849 78%);
+      --shell: #102c37;
+      --field: #064451;
+      --field-bg: radial-gradient(ellipse at 52% -12%, #62eed781, transparent 53%), linear-gradient(#0d6370, #082d3c 82%);
+      --text: #ebfffb;
+      --sub: #b3dedc;
+      --panel: #093746e8;
+      --edge: #62c0c3;
+      --accent: #a0ffed;
+      --action: #9ff2d8;
+      --action-text: #093b3c;
+      --gate: repeating-linear-gradient(130deg, #175365 0 5px, #256b77 5px 8px);
+      --gate-edge: #6fd3cf;
+      --ring: #a2edce;
+      --balloon-light: #d5fff1;
+      --balloon-main: #47dcc7;
+      --balloon-dark: #1a8194;
+      --balloon-glow: #42ead052;
+      --track: #7bf4e10e;
+      --coin-bg: #ffd68e;
+      --coin-ink: #805132;
+      --display-font: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    .golden {
+      --artboard: radial-gradient(ellipse at 69% 3%, #ffe2aa, #e2937d 85%);
+      --shell: #fbead1;
+      --field: #f3aa87;
+      --field-bg: radial-gradient(circle at 50% 32%, #ffdf9a 0 23%, transparent 23.4%), linear-gradient(#fce8b2, #f6b082 56%, #d57370);
+      --text: #592c31;
+      --sub: #794249;
+      --panel: #fff2dfee;
+      --edge: #ce9476;
+      --accent: #a03d45;
+      --action: #99404a;
+      --action-text: #fff5df;
+      --gate: linear-gradient(#d87e72, #ac5260);
+      --gate-edge: #913940;
+      --ring: #742e45;
+      --balloon-light: #fff9c6;
+      --balloon-main: #ffb663;
+      --balloon-dark: #c75849;
+      --balloon-glow: #ae4b534c;
+      --track: #fffae626;
+      --coin-bg: #fff2ac;
+      --coin-ink: #8b4b30;
+      --display-font: Georgia, "Times New Roman", serif;
+    }
+    .paper {
+      --artboard: radial-gradient(ellipse at 22% 12%, #d9e4ef, #aabecd 88%);
+      --shell: #fff4df;
+      --field: #efe3cb;
+      --field-bg: radial-gradient(circle, #a48d6b27 1px, transparent 1.15px) 0 0 / 7px 7px, linear-gradient(164deg, #f6ebd5 0 56%, #ebd8bc 56%);
+      --text: #2f4059;
+      --sub: #4c5d70;
+      --panel: #fff6e8;
+      --edge: #8a9ab3;
+      --accent: #33559b;
+      --action: #456ac0;
+      --action-text: #fffdf2;
+      --gate: repeating-linear-gradient(100deg, #a5b9e2 0 8px, #b7c6e7 8px 10px);
+      --gate-edge: #536baf;
+      --ring: #4d64a8;
+      --balloon-light: #f79d9b;
+      --balloon-main: #e77787;
+      --balloon-dark: #aa4a65;
+      --balloon-glow: #79576b42;
+      --track: #fcf5dc6e;
+      --coin-bg: #f7d178;
+      --coin-ink: #825629;
+      --display-font: Georgia, "Times New Roman", serif;
+    }
+    .pixel {
+      --artboard: linear-gradient(138deg, #4e426a, #29253e 81%);
+      --shell: #211a31;
+      --field: #271d3d;
+      --field-bg: repeating-linear-gradient(0deg, #e2c6ff11 0 1px, transparent 1px 6px), linear-gradient(#392957, #211c34);
+      --text: #fff2d4;
+      --sub: #dfd1f0;
+      --panel: #311f4d;
+      --edge: #fff0b8;
+      --accent: #ffe686;
+      --action: #ffdf70;
+      --action-text: #30213b;
+      --gate: repeating-linear-gradient(90deg, #5f4d92 0 10px, #7867aa 10px 20px);
+      --gate-edge: #e0c5ff;
+      --ring: #e7ceff;
+      --balloon-light: #ffe5ff;
+      --balloon-main: #e586cc;
+      --balloon-dark: #853f8e;
+      --balloon-glow: #d87de64f;
+      --track: #cbb6ea1d;
+      --coin-bg: #ffd865;
+      --coin-ink: #87522f;
+      --display-font: "Courier New", monospace;
+    }
+    .cloud {
+      --artboard: radial-gradient(ellipse at 18% 12%, #f3fbff, #9fc9ee 88%);
+      --shell: #edfaff;
+      --field: #a9dafa;
+      --field-bg: linear-gradient(#86bce9, #c9edfa 61%, #edf9fa);
+      --text: #264559;
+      --sub: #436378;
+      --panel: #f6fdffec;
+      --edge: #91c0d9;
+      --accent: #176685;
+      --action: #237798;
+      --action-text: #f5fdff;
+      --gate: linear-gradient(#f9fcf1, #d5ebf4);
+      --gate-edge: #7da8c5;
+      --ring: #377695;
+      --balloon-light: #fff7bc;
+      --balloon-main: #ffc85c;
+      --balloon-dark: #dd8c39;
+      --balloon-glow: #667c9c49;
+      --track: #f2fbff40;
+      --coin-bg: #ffe991;
+      --coin-ink: #85602c;
+      --display-font: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    .carnival {
+      --artboard: radial-gradient(ellipse at 33% 14%, #7a405a, #33243f 80%);
+      --shell: #382137;
+      --field: #3e2541;
+      --field-bg: radial-gradient(ellipse at 50% 47%, #a45b72ac, transparent 65%), linear-gradient(#39213d, #4c2b4c 54%, #211829);
+      --text: #fff1d7;
+      --sub: #eed3b9;
+      --panel: #3f253a;
+      --edge: #ce9d70;
+      --accent: #ffd895;
+      --action: #edbc82;
+      --action-text: #4a2940;
+      --gate: repeating-linear-gradient(125deg, #673c58 0 8px, #855271 8px 13px);
+      --gate-edge: #dba775;
+      --ring: #f7c589;
+      --balloon-light: #ffd7bb;
+      --balloon-main: #e78383;
+      --balloon-dark: #a64165;
+      --balloon-glow: #da78ad55;
+      --track: #fed4b219;
+      --coin-bg: #ffdb9b;
+      --coin-ink: #905a34;
+      --display-font: Georgia, "Times New Roman", serif;
+    }
+    .ink {
+      --artboard: linear-gradient(146deg, #c5c4bf, #a8a5a5 75%);
+      --shell: #262524;
+      --field: #f1efe4;
+      --field-bg: radial-gradient(circle, #1614122b .8px, transparent .9px) 0 0 / 8px 8px, #f1efe4;
+      --text: #211f1e;
+      --sub: #494441;
+      --panel: #fffaf0;
+      --edge: #242321;
+      --accent: #9e2d28;
+      --action: #ad352c;
+      --action-text: #fff9eb;
+      --gate: repeating-linear-gradient(133deg, #2a2828 0 3px, #424040 3px 6px);
+      --gate-edge: #171616;
+      --ring: #8b2827;
+      --balloon-light: #ffbea2;
+      --balloon-main: #e76850;
+      --balloon-dark: #a73436;
+      --balloon-glow: #22201d38;
+      --track: #fff9e979;
+      --coin-bg: #f9db8a;
+      --coin-ink: #502e25;
+      --display-font: Impact, "Arial Black", "Segoe UI", sans-serif;
+    }
+
+    .phone {
+      position: relative;
+      width: min(220px, 100%);
+      aspect-ratio: 9 / 16;
+      container-type: inline-size;
+      isolation: isolate;
+      overflow: hidden;
+      border: 5px solid var(--shell);
+      border-radius: 23px;
+      background: var(--field);
+      color: var(--text);
+      box-shadow: 0 14px 23px #28203436, 0 1px 5px #28203427;
+    }
+    .neon .phone { border-radius: 17px; box-shadow: 0 16px 26px #0809158c, 0 0 0 1px #8b6abe65; }
+    .sticker .phone { border-radius: 15px; box-shadow: 0 9px 0 #2f422d3b, 0 13px 23px #324a2662; }
+    .mock-screen { position: absolute; inset: 0; overflow: hidden; background: var(--field-bg); }
+    .mock-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0 18%;
+      pointer-events: none;
+      background: var(--track);
+      border-inline: 1px solid var(--track);
+    }
+    .neon .mock-screen::before {
+      inset: 0;
+      background: repeating-linear-gradient(0deg, #a586ff13 0 1px, transparent 1px 19px), repeating-linear-gradient(90deg, #a586ff13 0 1px, transparent 1px 19px);
+      mask-image: linear-gradient(transparent 2%, #000 40%, #000 80%, transparent);
+    }
+    .sticker .mock-screen::before { inset: 0 14%; border-inline: 1px dashed #4c733c58; }
+
+    .scoreboard {
+      position: absolute;
+      z-index: 3;
+      top: 6%;
+      left: 7%;
+      right: 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 7px 9px;
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+    .hud-stat { display: grid; line-height: 1.02; }
+    .hud-stat small { color: var(--sub); font-size: 4.3cqi; font-weight: 780; letter-spacing: .07em; text-transform: uppercase; }
+    .hud-stat strong { font: 900 11cqi/.98 var(--display-font); letter-spacing: -.035em; }
+    .hud-stat:last-child { text-align: right; }
+    .hud-stat:last-child strong { font-size: 8cqi; margin-top: 2px; }
+    .soft .scoreboard { box-shadow: 0 4px 8px #a375b520; }
+    .neon .scoreboard { border-radius: 4px; box-shadow: 0 0 16px #8d55fa27; }
+    .neon .hud-stat strong { color: var(--accent); font-weight: 400; letter-spacing: .035em; }
+    .sticker .scoreboard { border: 2px solid var(--edge); border-radius: 8px; box-shadow: 3px 3px 0 var(--edge); transform: rotate(-2deg); }
+
+    .gate { position: absolute; left: 0; right: 0; height: 4%; display: flex; justify-content: space-between; }
+    .gate--upper { top: 31%; --arm: 35%; }
+    .gate--lower { top: 72%; --arm: 30%; opacity: .67; }
+    .gate::before, .gate::after {
+      content: "";
+      width: var(--arm);
+      border: 1px solid var(--gate-edge);
+      background: var(--gate);
+      box-shadow: 0 3px 0 color-mix(in srgb, var(--gate-edge), transparent 70%);
+    }
+    .gate::before { border-radius: 0 5px 5px 0; border-right-width: 3px; }
+    .gate::after { border-radius: 5px 0 0 5px; border-left-width: 3px; }
+    .neon .gate::before, .neon .gate::after { border-radius: 0; box-shadow: 0 0 9px #a669ff68; }
+    .sticker .gate::before, .sticker .gate::after { border-width: 2px; border-radius: 0; box-shadow: 0 3px 0 #26341d80; }
+
+    .coin {
+      position: absolute;
+      z-index: 1;
+      top: 42%;
+      left: 23%;
+      width: 9%;
+      aspect-ratio: 1;
+      border: 1px solid var(--coin-ink);
+      border-radius: 50%;
+      background: var(--coin-bg);
+      box-shadow: 0 2px 0 var(--coin-ink), 0 0 10px #ffca6366;
+    }
+    .coin::after { content: ""; position: absolute; inset: 24%; border: 1px solid var(--coin-ink); border-radius: 50%; }
+    .coin--right { top: 62%; left: 70%; transform: scale(.84); opacity: .86; }
+
+    .guide-ring {
+      position: absolute;
+      z-index: 2;
+      top: 54%;
+      left: 50%;
+      width: 49%;
+      aspect-ratio: 1;
+      border: 1px dashed var(--ring);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .neon .guide-ring { box-shadow: 0 0 12px #82ffe43c, inset 0 0 7px #82ffe42c; }
+    .sticker .guide-ring { border-width: 2px; }
+    .balloon-figure { position: absolute; top: 54%; left: 50%; width: 37%; transform: translate(-50%, -50%); }
+    .balloon {
+      position: relative;
+      width: 100%;
+      aspect-ratio: .94;
+      border-radius: 49% 49% 47% 47% / 43% 43% 55% 55%;
+      background: radial-gradient(ellipse at 30% 23%, var(--balloon-light), var(--balloon-main) 46%, var(--balloon-dark) 91%);
+      box-shadow: inset -3px -7px 12px #5a185e24, 0 7px 15px var(--balloon-glow);
+    }
+    .balloon::before {
+      content: "";
+      position: absolute;
+      top: 15%;
+      left: 19%;
+      width: 23%;
+      height: 17%;
+      border-radius: 50%;
+      background: #fff9;
+      transform: rotate(-32deg);
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      width: 16%;
+      height: 11%;
+      left: 42%;
+      top: 97%;
+      background: var(--balloon-dark);
+      clip-path: polygon(48% 0, 100% 95%, 0 100%);
+    }
+    .neon .balloon { box-shadow: inset 0 0 0 1px #ecc4ff9c, 0 0 24px var(--balloon-glow); }
+    .sticker .balloon { border: 2px solid var(--edge); box-shadow: 4px 5px 0 #2d412f6b; }
+    .sticker .balloon::before { border-radius: 55% 45% 42% 58%; background: #fff3c9; }
+    .string { position: absolute; width: 18%; height: 44%; top: 103%; left: 47%; border-right: 1px solid var(--ring); border-radius: 45%; transform: rotate(-12deg); }
+
+    .play-hint {
+      position: absolute;
+      z-index: 3;
+      left: 9%;
+      right: 9%;
+      bottom: 6%;
+      padding: 8px 6px;
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      background: var(--panel);
+      text-align: center;
+    }
+    .play-hint strong { display: block; color: var(--accent); font-size: 6.4cqi; line-height: 1.2; }
+    .play-hint span { display: block; color: var(--sub); font-size: 4.5cqi; line-height: 1.25; margin-top: 3px; }
+    .neon .play-hint { border-radius: 4px; }
+    .neon .play-hint strong { text-transform: uppercase; letter-spacing: .085em; }
+    .sticker .play-hint { border: 2px solid var(--edge); border-radius: 8px; box-shadow: 3px 3px 0 var(--edge); }
+
+    .menu-art { position: absolute; top: 28%; left: 50%; width: 65%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+    .menu-art::before { content: ""; position: absolute; inset: 4%; border: 1px dashed var(--ring); border-radius: 50%; opacity: .63; }
+    .menu-art .balloon-figure { width: 58%; top: 47%; }
+    .menu-art .coin { left: 7%; top: 69%; width: 13%; }
+    .menu-art .coin--right { top: 19%; left: 79%; }
+    .sticker .menu-art::before { border-style: solid; border-width: 2px; background: #faffd45c; }
+    .menu-copy { position: absolute; z-index: 2; inset: 51% 9% 7%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .game-logo { margin: 0; color: var(--text); font: 950 14cqi/.9 var(--display-font); letter-spacing: -.06em; }
+    .game-logo span { display: block; color: var(--accent); }
+    .mock-description { margin: 8px 0 0; font-size: 5cqi; color: var(--sub); }
+    .mock-action {
+      display: grid;
+      place-items: center;
+      min-height: 34px;
+      width: 100%;
+      border-radius: 10px;
+      background: var(--action);
+      color: var(--action-text);
+      font-size: 6.7cqi;
+      font-weight: 800;
+      margin-top: auto;
+    }
+    .neon .game-logo, .neon .result-title { font-weight: 400; text-transform: uppercase; letter-spacing: .035em; }
+    .neon .game-logo { text-shadow: 0 0 12px #d68aff75; }
+    .neon .mock-action { border-radius: 4px; text-transform: uppercase; letter-spacing: .095em; }
+    .sticker .game-logo { transform: rotate(-4deg); text-shadow: 0 2px 0 #fff8d5; }
+    .sticker .mock-action { border: 2px solid var(--edge); border-radius: 7px; box-shadow: 3px 3px 0 var(--edge); }
+
+    .result-screen .gate { opacity: .45; }
+    .pop-mark { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 52%; aspect-ratio: 1; }
+    .pop-mark::before, .pop-mark::after { content: ""; position: absolute; inset: 0; border: 2px dashed var(--ring); border-radius: 50%; }
+    .pop-mark::after { inset: 17%; border-style: solid; opacity: .5; }
+    .pop-mark span {
+      position: absolute;
+      top: 22%;
+      left: 18%;
+      width: 64%;
+      height: 63%;
+      background: var(--balloon-main);
+      clip-path: polygon(52% 0, 61% 33%, 98% 14%, 79% 54%, 100% 70%, 63% 70%, 60% 100%, 43% 81%, 11% 99%, 24% 62%, 0 49%, 31% 38%);
+    }
+    .result-panel {
+      position: absolute;
+      z-index: 3;
+      inset: auto 9% 9%;
+      display: grid;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: var(--panel);
+      text-align: center;
+      box-shadow: 0 6px 16px #3320512a;
+    }
+    .result-title { margin: 0; font: 900 10cqi/1.05 var(--display-font); letter-spacing: -.025em; }
+    .result-score { display: block; color: var(--accent); font: 900 20cqi/.9 var(--display-font); }
+    .result-detail { color: var(--sub); font-size: 5.1cqi; }
+    .neon .result-panel { border-radius: 5px; box-shadow: 0 0 19px #a451fa4e; }
+    .neon .result-score { font-weight: 400; }
+    .sticker .result-panel { border: 2px solid var(--edge); border-radius: 9px; box-shadow: 4px 5px 0 var(--edge); }
+
+    .deep .phone { box-shadow: 0 13px 25px #10374580, 0 0 0 1px #8ee6dc56; }
+    .deep .mock-screen::before {
+      inset: 0;
+      border: 0;
+      background:
+        radial-gradient(circle at 15% 25%, transparent 3px, #a8f7ec58 3.5px 4px, transparent 4.5px),
+        radial-gradient(circle at 83% 48%, transparent 6px, #a8f7ec53 6.5px 7.2px, transparent 7.7px),
+        radial-gradient(circle at 18% 74%, transparent 8px, #a8f7ec3f 8.5px 9px, transparent 9.5px),
+        linear-gradient(118deg, transparent 20%, #a6ffee18 20% 38%, transparent 38% 62%, #a6ffee12 62% 72%, transparent 72%);
+    }
+    .deep .scoreboard { padding: 0; align-items: flex-start; border: 0; background: transparent; }
+    .deep .hud-stat { padding: 7px 10px; border: 1px solid var(--edge); border-radius: 100px; background: var(--panel); text-align: center; }
+    .deep .hud-stat:last-child { margin-top: 5px; padding-inline: 7px; }
+    .deep .guide-ring { border: 3px double var(--ring); box-shadow: 0 0 14px #96f8d44d; }
+    .deep .gate::before, .deep .gate::after { border-radius: 12px; box-shadow: 0 0 11px #87e6d74d; }
+    .deep .balloon { box-shadow: inset 0 0 0 1px #cefff285, 0 0 22px var(--balloon-glow); }
+    .deep .play-hint, .deep .mock-action { border-radius: 100px; }
+    .deep .result-panel { border-radius: 21px 21px 11px 11px; }
+
+    .golden .phone { border-radius: 20px; }
+    .golden .mock-screen::before {
+      inset: 53% 0 0;
+      border: 0;
+      background: repeating-linear-gradient(0deg, #83384c18 0 2px, transparent 2px 12px);
+      mask-image: linear-gradient(transparent, #000 30%);
+    }
+    .golden .scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 5px 0; border-width: 1px 0; border-radius: 0; background: transparent; }
+    .golden .hud-stat:first-child { grid-column: 2; text-align: center; }
+    .golden .hud-stat:last-child { grid-column: 3; justify-self: end; }
+    .golden .hud-stat strong { font-variant-numeric: lining-nums tabular-nums; }
+    .golden .gate::before, .golden .gate::after { border-radius: 0; box-shadow: 0 3px 0 #763d524d, inset 0 2px #fff0bb5e; }
+    .golden .guide-ring { border-style: solid; }
+    .golden .guide-ring::after { content: ""; position: absolute; inset: -6px; border: 1px solid #742e4569; border-radius: 50%; }
+    .golden .play-hint { border-radius: 4px; box-shadow: 0 3px 12px #83384a26; }
+    .golden .result-panel { border-radius: 35% 35% 7px 7px / 12% 12% 7px 7px; }
+
+    .paper .phone { border-radius: 12px; box-shadow: 3px 4px 0 #6c759a47, 0 13px 23px #3e54713b; }
+    .paper .mock-screen::before { inset: -7% 13%; transform: rotate(-8deg); background: #f9f2e0a8; border-inline: 1px dashed #5a718447; }
+    .paper .scoreboard { background: transparent; border: 0; padding: 0; }
+    .paper .hud-stat { padding: 5px 8px; background: var(--panel); border: 1px solid var(--edge); border-radius: 2px; box-shadow: 2px 3px 0 #7e8cac55; transform: rotate(-5deg); }
+    .paper .hud-stat:last-child { transform: rotate(6deg); }
+    .paper .gate::before, .paper .gate::after { border-radius: 0; clip-path: polygon(0 8%, 100% 0, 98% 100%, 0 90%); }
+    .paper .gate::after { transform: scaleY(-1); }
+    .paper .balloon { border-radius: 48% 51% 45% 52% / 41% 48% 56% 53%; background: linear-gradient(151deg, #f69b9e 0 29%, #e77787 29% 72%, #b8526e 72%); }
+    .paper .balloon::before { border-radius: 0; background: #ffe4ce94; clip-path: polygon(0 20%, 100% 0, 89% 85%, 12% 100%); }
+    .paper .play-hint, .paper .result-panel { border-radius: 2px; border-style: dashed; box-shadow: 3px 4px 0 #7e8cac55; }
+    .paper .mock-action { border-radius: 2px; }
+
+    .pixel .phone { border-radius: 3px; box-shadow: 0 0 0 2px #f4dca762, 6px 7px 0 #211b33ae; }
+    .pixel .mock-screen::before { inset: 23% 13% 21%; border: 1px dashed #f0d8fe6b; background: #9c76e216; }
+    .pixel .scoreboard, .pixel .play-hint, .pixel .result-panel, .pixel .mock-action { border-radius: 0; }
+    .pixel .scoreboard, .pixel .play-hint, .pixel .result-panel { border-width: 2px; box-shadow: 3px 3px 0 #191524; }
+    .pixel .hud-stat strong, .pixel .play-hint strong { font-family: var(--display-font); font-weight: 900; }
+    .pixel .play-hint strong, .pixel .mock-action { text-transform: uppercase; }
+    .pixel .gate::before, .pixel .gate::after { border-radius: 0; border-width: 2px; box-shadow: 0 3px #22192b; }
+    .pixel .balloon {
+      border-radius: 0;
+      background: linear-gradient(145deg, #f4c2ee 0 25%, #dc7ec4 26% 68%, #a34e9e 69%);
+      clip-path: polygon(24% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 65%, 88% 65%, 88% 81%, 75% 81%, 75% 94%, 55% 94%, 55% 100%, 44% 100%, 44% 94%, 25% 94%, 25% 81%, 12% 81%, 12% 65%, 0 65%, 0 25%, 12% 25%, 12% 12%, 24% 12%);
+    }
+    .pixel .balloon::before { border-radius: 0; transform: none; background: #fff2e7; }
+    .pixel .coin, .pixel .coin::after { border-radius: 2px; }
+    .pixel .guide-ring { border-style: dotted; border-width: 2px; }
+    .pixel .game-logo { letter-spacing: -.085em; text-transform: uppercase; }
+
+    .cloud .phone { border-radius: 26px; box-shadow: 0 13px 20px #4278a13f, 0 1px 0 1px #6799b577; }
+    .cloud .mock-screen::before {
+      inset: 0;
+      border: 0;
+      background:
+        radial-gradient(ellipse 26% 6% at 0 43%, #f4fcff94 98%, transparent),
+        radial-gradient(ellipse 17% 7% at 9% 39%, #f4fcff94 98%, transparent),
+        radial-gradient(ellipse 24% 7% at 95% 61%, #f4fcff86 98%, transparent),
+        radial-gradient(ellipse 15% 7% at 92% 55%, #f4fcff86 98%, transparent);
+    }
+    .cloud .scoreboard { border: 0; padding: 0; background: transparent; }
+    .cloud .hud-stat { padding: 7px 11px; border-radius: 16px; background: var(--panel); box-shadow: 0 3px 7px #47769927; }
+    .cloud .hud-stat:last-child { border-radius: 100px; text-align: center; }
+    .cloud .gate::before, .cloud .gate::after { border-radius: 100px; box-shadow: 0 3px 0 #679abd68; }
+    .cloud .balloon { box-shadow: inset -5px -7px 13px #ac743941, 0 7px 19px var(--balloon-glow); }
+    .cloud .play-hint, .cloud .mock-action { border-radius: 100px; }
+    .cloud .result-panel { border-radius: 22px; }
+
+    .carnival .phone { border-radius: 22px 22px 12px 12px; box-shadow: 0 0 0 1px #efbf8761, 0 12px 23px #27121e78; }
+    .carnival .mock-screen::before {
+      inset: 0;
+      border: 0;
+      background: radial-gradient(circle, #f2d29688 1px, transparent 1.5px) 8px 7px / 29px 37px,
+        repeating-conic-gradient(from -23deg at 50% 4%, #de987a28 0 12deg, transparent 12deg 26deg);
+      mask-image: linear-gradient(#000, #0009 67%, transparent);
+    }
+    .carnival .scoreboard { border: 3px double var(--edge); border-radius: 100px; padding-inline: 13px; }
+    .carnival .hud-stat strong { font-style: italic; }
+    .carnival .gate::before, .carnival .gate::after { border-radius: 2px; border-width: 2px; box-shadow: 0 3px 0 #2b172b, inset 0 0 0 1px #f3c98e55; }
+    .carnival .guide-ring { border: 3px dotted var(--ring); }
+    .carnival .balloon { box-shadow: inset 0 0 0 1px #ffd293a6, 0 0 23px var(--balloon-glow); }
+    .carnival .play-hint { border-radius: 4px; border-style: double; border-width: 3px; }
+    .carnival .mock-action { border-radius: 4px; text-transform: uppercase; letter-spacing: .095em; }
+    .carnival .result-panel { border: 3px double var(--edge); border-radius: 75px 75px 6px 6px / 29px 29px 6px 6px; }
+
+    .ink .phone { border-radius: 9px; box-shadow: 5px 6px 0 #33302f78, 0 13px 20px #38343755; }
+    .ink .mock-screen::before { inset: -12% 18%; transform: rotate(6deg); border-inline: 2px solid #2923215c; background: var(--track); }
+    .ink .scoreboard { border-width: 0 0 3px; border-radius: 0; background: var(--panel); }
+    .ink .hud-stat strong, .ink .result-score { color: var(--accent); font-weight: 400; letter-spacing: .045em; }
+    .ink .gate::before, .ink .gate::after { border-radius: 0; border-width: 2px; }
+    .ink .gate--lower { opacity: .85; }
+    .ink .balloon { border: 2px solid var(--edge); background: radial-gradient(circle, #fff5cb6b .7px, transparent .85px) 0 0 / 5px 5px, linear-gradient(135deg, #ffb591, #e76850 57%, #a43539); box-shadow: 4px 5px 0 #2622229c; }
+    .ink .guide-ring { border-width: 2px; }
+    .ink .play-hint, .ink .result-panel { border: 2px solid var(--edge); border-radius: 0; box-shadow: 3px 3px 0 var(--edge); }
+    .ink .game-logo, .ink .result-title { font-weight: 400; letter-spacing: .045em; text-transform: uppercase; }
+    .ink .mock-action { border-radius: 0; text-transform: uppercase; }
+
+    .concepts[data-motion="true"] .soft .balloon { animation: drift 2.8s ease-in-out infinite; }
+    .concepts[data-motion="true"] .neon .guide-ring,
+    .concepts[data-motion="true"] .neon .pop-mark { animation: pulse 1.45s ease-in-out infinite; }
+    .concepts[data-motion="true"] .sticker .balloon { animation: bounce 1.6s ease-in-out infinite; }
+    .concepts[data-motion="true"] .deep .balloon { animation: sway 3.1s ease-in-out infinite; }
+    .concepts[data-motion="true"] .golden .guide-ring { animation: pulse 3.5s ease-in-out infinite; }
+    .concepts[data-motion="true"] .golden .balloon { animation: drift 3.8s ease-in-out infinite; }
+    .concepts[data-motion="true"] .paper .balloon { animation: paper-wobble 2.1s ease-in-out infinite; }
+    .concepts[data-motion="true"] .pixel .balloon { animation: pixel-hop 1.4s steps(2, jump-none) infinite; }
+    .concepts[data-motion="true"] .cloud .balloon { animation: cloud-float 3.6s ease-in-out infinite; }
+    .concepts[data-motion="true"] .carnival .guide-ring,
+    .concepts[data-motion="true"] .carnival .pop-mark { animation: pulse 2s ease-in-out infinite; }
+    .concepts[data-motion="true"] .carnival .balloon { animation: sway 2.8s ease-in-out infinite; }
+    .concepts[data-motion="true"] .ink .balloon { animation: ink-snap 1.85s ease-out infinite; }
+    @keyframes drift { 50% { transform: translateY(-5px) rotate(4deg); } }
+    @keyframes pulse { 50% { opacity: .47; } }
+    @keyframes bounce { 43% { transform: translateY(-5px) scale(.98, 1.04); } 63% { transform: scale(1.055, .96); } }
+    @keyframes sway { 45% { transform: translate(-4px, -5px) rotate(-5deg); } 72% { transform: translate(2px, -2px) rotate(3deg); } }
+    @keyframes paper-wobble { 25% { transform: rotate(-6deg); } 65% { transform: rotate(5deg); } }
+    @keyframes pixel-hop { 50% { transform: translateY(-6px); } }
+    @keyframes cloud-float { 50% { transform: translateY(-8px); } }
+    @keyframes ink-snap { 20% { transform: skew(-5deg) scale(1.05, .94); } 40% { transform: skew(3deg) scale(.98, 1.03); } 70% { transform: none; } }
+
+    @media (min-width: 1120px) {
+      .concepts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .wrap { width: calc(100% - 32px); }
+      .concepts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575px) {
+      .wrap { width: calc(100% - 24px); }
+      .intro { margin-top: 27px; }
+      .toolbar { flex-wrap: wrap; }
+      .states { max-width: 100%; }
+      .states button, .motion-button { padding-inline: 9px; }
+      .concepts { grid-template-columns: 1fr; }
+      .concept-header p { min-height: 0; }
+      .artboard { padding-block: 17px; }
+      .selection-status { font-size: .73rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .concepts .balloon, .concepts .guide-ring, .concepts .pop-mark { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Balloon Squeeze</div>
+      <output class="selection-status" id="selection-status" aria-live="polite">No theme selected</output>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Choose the game’s look.</h1>
+      <p>Compare the same screens across ten themes, then select the direction you want for Balloon Squeeze.</p>
+    </section>
+
+    <div class="toolbar">
+      <div class="states" role="group" aria-label="Screen to preview">
+        <button type="button" data-state="start" aria-pressed="false">Start</button>
+        <button type="button" data-state="play" aria-pressed="true">In-game</button>
+        <button type="button" data-state="result" aria-pressed="false">Results</button>
+      </div>
+      <button type="button" class="motion-button" id="motion" aria-pressed="false">Preview motion</button>
+    </div>
+
+    <section class="concepts" id="concepts" aria-label="Theme previews" data-motion="false">
+      <article class="concept soft" aria-labelledby="soft-title">
+        <header class="concept-header">
+          <h2 id="soft-title">Soft Pop</h2>
+          <p>Pastels, rounded panels and a gentle float.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Soft Pop</button></footer>
+      </article>
+
+      <article class="concept neon" aria-labelledby="neon-title">
+        <header class="concept-header">
+          <h2 id="neon-title">Neon Arcade</h2>
+          <p>Dark glass, electric gates and a pulsing ring.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Neon Arcade</button></footer>
+      </article>
+
+      <article class="concept sticker" aria-labelledby="sticker-title">
+        <header class="concept-header">
+          <h2 id="sticker-title">Sticker Jam</h2>
+          <p>Bold outlines, lime and a springy bounce.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Sticker Jam</button></footer>
+      </article>
+
+      <article class="concept deep" aria-labelledby="deep-title">
+        <header class="concept-header">
+          <h2 id="deep-title">Deep Drift</h2>
+          <p>Underwater glass, bubbles and a slow sway.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Deep Drift</button></footer>
+      </article>
+
+      <article class="concept golden" aria-labelledby="golden-title">
+        <header class="concept-header">
+          <h2 id="golden-title">Golden Hour</h2>
+          <p>Sunset colors, serif scores and soft ripples.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Golden Hour</button></footer>
+      </article>
+
+      <article class="concept paper" aria-labelledby="paper-title">
+        <header class="concept-header">
+          <h2 id="paper-title">Paper Parade</h2>
+          <p>Cut-paper shapes, stitched borders and a wobble.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Paper Parade</button></footer>
+      </article>
+
+      <article class="concept pixel" aria-labelledby="pixel-title">
+        <header class="concept-header">
+          <h2 id="pixel-title">Pixel Pop</h2>
+          <p>Blocky controls, scan lines and stepped motion.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Pixel Pop</button></footer>
+      </article>
+
+      <article class="concept cloud" aria-labelledby="cloud-title">
+        <header class="concept-header">
+          <h2 id="cloud-title">Cloud Nine</h2>
+          <p>Open sky, pill-shaped scores and an airy lift.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Cloud Nine</button></footer>
+      </article>
+
+      <article class="concept carnival" aria-labelledby="carnival-title">
+        <header class="concept-header">
+          <h2 id="carnival-title">Midnight Carnival</h2>
+          <p>Gold trim, velvet colors and a marquee pulse.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Midnight Carnival</button></footer>
+      </article>
+
+      <article class="concept ink" aria-labelledby="ink-title">
+        <header class="concept-header">
+          <h2 id="ink-title">Ink Sprint</h2>
+          <p>Halftone print, red accents and snappy motion.</p>
+        </header>
+        <div class="artboard"><div class="phone" role="img"></div></div>
+        <footer class="concept-footer"><button class="select-theme" type="button" aria-pressed="false">Select Ink Sprint</button></footer>
+      </article>
+    </section>
+  </main>
+
+  <template id="mockups">
+    <div class="mock-screen menu-screen" data-screen="start" aria-hidden="true" hidden>
+      <div class="menu-art">
+        <div class="coin"></div><div class="coin coin--right"></div>
+        <div class="balloon-figure"><div class="balloon"></div><div class="string"></div></div>
+      </div>
+      <div class="menu-copy">
+        <p class="game-logo">Balloon <span>Squeeze</span></p>
+        <p class="mock-description">Hold to grow. Release to fit.</p>
+        <span class="mock-action">Play</span>
+      </div>
+    </div>
+    <div class="mock-screen game-screen" data-screen="play" aria-hidden="true">
+      <div class="scoreboard">
+        <span class="hud-stat"><small>Score</small><strong>128</strong></span>
+        <span class="hud-stat"><small>Walls</small><strong>07</strong></span>
+      </div>
+      <div class="gate gate--upper"></div><div class="gate gate--lower"></div>
+      <div class="coin"></div><div class="coin coin--right"></div>
+      <div class="balloon-figure"><div class="balloon"></div><div class="string"></div></div>
+      <div class="guide-ring"></div>
+      <div class="play-hint"><strong>Release to shrink</strong><span>Fit through the ring</span></div>
+    </div>
+    <div class="mock-screen result-screen" data-screen="result" aria-hidden="true" hidden>
+      <div class="gate gate--upper"></div><div class="gate gate--lower"></div>
+      <div class="pop-mark"><span></span></div>
+      <div class="result-panel">
+        <p class="result-title">Balloon popped!</p>
+        <strong class="result-score">128</strong>
+        <span class="result-detail">7 walls cleared</span>
+        <span class="mock-action">Try again</span>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const concepts = document.querySelector('#concepts');
+    const cards = [...concepts.querySelectorAll('.concept')].map((card) => ({
+      card,
+      name: card.querySelector('h2').textContent,
+      phone: card.querySelector('.phone'),
+      select: card.querySelector('.select-theme'),
+    }));
+    const mockups = document.querySelector('#mockups');
+    const stateButtons = [...document.querySelectorAll('[data-state]')];
+    const motionButton = document.querySelector('#motion');
+    const selectionStatus = document.querySelector('#selection-status');
+    const screenNames = { start: 'start screen', play: 'in-game screen', result: 'results screen' };
+
+    function showScreen(state) {
+      for (const button of stateButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.state === state));
+      }
+      for (const { phone, name } of cards) {
+        phone.setAttribute('aria-label', `${name} ${screenNames[state]} mockup`);
+        for (const screen of phone.querySelectorAll('[data-screen]')) {
+          screen.hidden = screen.dataset.screen !== state;
+        }
+      }
+    }
+
+    function selectTheme(choice) {
+      const newChoice = choice.card.dataset.selected === 'true' ? null : choice;
+      for (const option of cards) {
+        const selected = option === newChoice;
+        option.card.dataset.selected = String(selected);
+        option.select.setAttribute('aria-pressed', String(selected));
+        option.select.textContent = selected ? `${option.name} selected` : `Select ${option.name}`;
+      }
+      selectionStatus.dataset.selected = String(Boolean(newChoice));
+      selectionStatus.textContent = newChoice ? `${newChoice.name} selected` : 'No theme selected';
+    }
+
+    for (const option of cards) {
+      option.phone.append(mockups.content.cloneNode(true));
+      option.select.addEventListener('click', () => selectTheme(option));
+    }
+    for (const button of stateButtons) {
+      button.addEventListener('click', () => showScreen(button.dataset.state));
+    }
+    motionButton.addEventListener('click', () => {
+      const enabled = motionButton.getAttribute('aria-pressed') === 'false';
+      motionButton.setAttribute('aria-pressed', String(enabled));
+      concepts.dataset.motion = String(enabled);
+    });
+    showScreen('play');
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/tools/
+/.local/
+/build/
+/builds/
+/dist/
+/game/.godot/
+
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example

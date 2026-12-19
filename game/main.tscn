@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://balloon_squeeze.gd" id="1_game"]
+[ext_resource type="Script" path="res://squeeze_art.gd" id="2_art"]
+[ext_resource type="Script" path="res://squeeze_ui.gd" id="3_ui"]
+[ext_resource type="Script" path="res://squeeze_sound.gd" id="4_sound"]
+
+[node name="BalloonSqueeze" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Art" type="Node2D" parent="."]
+script = ExtResource("2_art")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("4_sound")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Interface" type="Control" parent="HUD"]
+offset_right = 360.0
+offset_bottom = 640.0
+mouse_filter = 2
+script = ExtResource("3_ui")
