@@ -79,6 +79,7 @@ jobs:
           test -s "$template_dir/android_debug.apk"
 
       - name: Configure the Godot Android exporter
+        timeout-minutes: 2
         shell: bash
         env:
           BALLOON_DEBUG_KEYSTORE_BASE64: ${{ secrets.BALLOON_DEBUG_KEYSTORE_BASE64 }}
@@ -91,13 +92,19 @@ jobs:
 
           # A saved debug key allows newer APKs to update an existing test install.
           if [[ -n "$BALLOON_DEBUG_KEYSTORE_BASE64" ]]; then
+            echo 'Loading the configured debug keystore.'
             printf '%s' "$BALLOON_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           else
-            keytool -genkeypair -noprompt -storetype JKS -keystore "$keystore" \
+            echo 'Generating a debug keystore.'
+            timeout --kill-after=5s 35s "$JAVA_HOME/bin/keytool" \
+              -genkeypair -noprompt -storetype JKS -keystore "$keystore" \
               -alias androiddebugkey -storepass android -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Balloon Squeeze Test,O=Android,C=US'
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname 'CN=Balloon Squeeze Test,O=Android,C=US' < /dev/null
           fi
-          keytool -list -keystore "$keystore" -alias androiddebugkey -storepass android > /dev/null
+          echo 'Checking the debug signing key.'
+          timeout --kill-after=5s 20s "$JAVA_HOME/bin/keytool" -list \
+            -keystore "$keystore" -alias androiddebugkey -storepass android < /dev/null > /dev/null
 
           cat > "$godot_dir/editor_data/editor_settings-${GODOT_TEMPLATE_VERSION%.*}.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -109,9 +116,17 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-          "$godot_dir/godot" --version
+          echo 'Godot Android exporter configured.'
 
-      - name: Import the project and export the APK
+      - name: Import the Godot project
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/balloon-godot/godot" --headless --path game --editor --import
+
+      - name: Export and verify the APK
+        timeout-minutes: 6
         shell: bash
         run: |
           set -euo pipefail
@@ -119,7 +134,6 @@ jobs:
           apk="$GITHUB_WORKSPACE/build/balloon-squeeze-debug.apk"
           sdk_tools="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
           mkdir -p "$(dirname "$apk")"
-          "$godot" --headless --path game --editor --import
           "$godot" --headless --path game --export-debug 'Android Test APK' "$apk"
           test -s "$apk"
           "$sdk_tools/apksigner" verify --verbose "$apk"
