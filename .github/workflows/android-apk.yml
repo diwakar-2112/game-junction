@@ -115,6 +115,7 @@ jobs:
           export/android/debug_keystore = "$keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
+          export/android/shutdown_adb_on_exit = false
           EOF
           echo 'Godot Android exporter configured.'
 
